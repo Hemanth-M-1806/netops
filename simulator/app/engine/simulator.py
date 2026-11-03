@@ -163,6 +163,20 @@ class Simulator:
     # ------------------------------------------------------------------ #
     # The loop
     # ------------------------------------------------------------------ #
+    @property
+    def interfaces(self) -> list[InterfaceState]:
+        """Return the current list of simulated interfaces."""
+        return self._interfaces
+
+    def update_interfaces(self, new_interfaces: list[InterfaceState]) -> None:
+        """Hot-swap the simulated interfaces (used on dynamic topology reloads)."""
+        self._interfaces = new_interfaces
+        self.reset_conditions()
+        logger.info(
+            "engine.interfaces_updated",
+            extra={"count": len(new_interfaces), "stage": "engine"},
+        )
+
     def reset_conditions(self) -> None:
         """Fresh healthy baseline — called on a dashboard scenario hot-swap.
 
@@ -193,12 +207,19 @@ class Simulator:
 
         try:
             while not self._should_stop(index, start, ticks, duration_seconds):
-                summary = await self.tick()
-                index += 1
-                logger.info(
-                    "tick.complete",
-                    extra={"tick": summary["tick"]},
-                )
+                try:
+                    summary = await self.tick()
+                    index += 1
+                    logger.info(
+                        "tick.complete",
+                        extra={"tick": summary["tick"]},
+                    )
+                except Exception as exc:
+                    self.totals["failures"] += 1
+                    logger.warning(
+                        "tick.delivery_failed",
+                        extra={"tick": index, "error": str(exc), "stage": "engine"},
+                    )
                 if not self._should_stop(index, start, ticks, duration_seconds):
                     await self._clock.sleep(self._settings.interval_seconds)
         except (KeyboardInterrupt, Exception) as exc:  # noqa: BLE001 - report and stop

@@ -56,10 +56,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--verbose", action="store_true", help="Log every sample.")
     parser.add_argument("--json-logs", action="store_true", help="Emit JSON log lines.")
     parser.add_argument(
+        "--network",
+        help="Custom network topology: path to JSON file, raw JSON string, or preset name (datacenter, sdwan, default).",
+    )
+    parser.add_argument(
+        "--network-file",
+        help="Path to JSON file defining custom network topology.",
+    )
+    parser.add_argument(
         "--list-scenarios", action="store_true", help="List scenarios and exit."
     )
     parser.add_argument(
         "--list-generators", action="store_true", help="List generators and exit."
+    )
+    parser.add_argument(
+        "--list-topologies", action="store_true", help="List available topology presets and exit."
     )
     return parser
 
@@ -84,6 +95,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {name:<18} {cls.description}")
         return 0
 
+    if args.list_topologies:
+        from app.topology import NAMED_TOPOLOGIES  # noqa: PLC0415
+        print("Topology presets:")
+        for name in sorted(NAMED_TOPOLOGIES):
+            print(f"  - {name}")
+        return 0
+
     # ---- validation -------------------------------------------------------
     if args.scenario and args.generator:
         parser.error("choose either --scenario or --generator, not both")
@@ -97,6 +115,8 @@ def main(argv: list[str] | None = None) -> int:
         verbose=args.verbose,
         interval_seconds=args.interval,
         seed=args.seed,
+        custom_network=args.network,
+        network_file=args.network_file,
     )
 
     try:
@@ -110,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         f"done: scenario={summary['scenario']} "
+        f"network={summary.get('network', 'default')} "
+        f"devices={summary.get('devices', '?')} "
         f"interfaces={summary['interfaces']} "
         f"ticks={summary['totals']['ticks']} "
         f"samples={summary['totals']['samples']} "

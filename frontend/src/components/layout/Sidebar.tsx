@@ -1,5 +1,5 @@
 import React from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Network,
@@ -7,6 +7,7 @@ import {
   ShieldAlert,
   Bot,
   Settings,
+  Sliders,
 } from 'lucide-react'
 import { useAlerts } from '@/hooks/useAlerts'
 
@@ -16,10 +17,12 @@ const NAV_ITEMS = [
   { to: '/devices', label: 'Inventory', icon: Server },
   { to: '/alerts', label: 'Alerts', icon: ShieldAlert, badgeKey: 'alerts' },
   { to: '/copilot', label: 'AI Copilot', icon: Bot },
+  { to: '/simulator', label: 'Simulator UI', icon: Sliders },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 
 export const Sidebar: React.FC = () => {
+  const navigate = useNavigate()
   const { data: alertsData } = useAlerts({ resolved: false, limit: 1 })
   const activeAlertsCount = alertsData?.total || 0
 
@@ -62,17 +65,21 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom status box */}
-      <div className="p-3.5 rounded-xl bg-surface-900/60 border border-white/[0.06] text-xs space-y-2">
+      {/* Bottom status box - clickable to open simulator */}
+      <div
+        onClick={() => navigate('/simulator')}
+        className="p-3.5 rounded-xl bg-surface-900/60 hover:bg-surface-900 border border-white/[0.06] hover:border-cyan-500/30 text-xs space-y-2 cursor-pointer transition-colors group"
+      >
         <div className="flex items-center justify-between text-slate-400 font-mono text-[11px]">
-          <span>TELEMETRY STREAM</span>
+          <span className="group-hover:text-cyan-400 transition-colors">TELEMETRY SIMULATOR</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
         </div>
-        <div className="text-slate-300 font-mono text-[11px]">
-          Ingest Rate: <span className="text-cyan-400 font-bold">Live</span>
+        <div className="text-slate-300 font-mono text-[11px] flex items-center justify-between">
+          <span>Ingest: <span className="text-cyan-400 font-bold">Active</span></span>
+          <span className="text-[10px] text-cyan-400 group-hover:underline">Manage &rarr;</span>
         </div>
         <div className="w-full bg-surface-950 rounded-full h-1.5 overflow-hidden">
-          <div className="bg-gradient-to-r from-cyan-500 to-blue-500 h-full w-[78%]" />
+          <div className="bg-gradient-to-r from-cyan-500 to-blue-500 h-full w-[85%]" />
         </div>
       </div>
     </aside>

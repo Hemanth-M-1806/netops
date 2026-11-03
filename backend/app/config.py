@@ -9,7 +9,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -81,6 +81,44 @@ class Settings(BaseSettings):
 
     # ── Rate limiting ────────────────────────────────────────────────────────
     rate_limit_per_minute: int = Field(default=120, ge=1)
+
+    # ── Authentication & Security ────────────────────────────────────────────
+    jwt_secret_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("jwt_secret_key", "secret_key"),
+    )
+    jwt_algorithm: str = "HS256"
+    jwt_access_token_expire_minutes: int = Field(
+        default=60,
+        ge=1,
+        validation_alias=AliasChoices("jwt_access_token_expire_minutes", "access_token_expire_minutes"),
+    )
+    _ephemeral_jwt_secret: str = ""
+
+    def get_jwt_secret(self) -> str:
+        """Resolve JWT secret key securely with multi-tiered resolution."""
+        if self.jwt_secret_key and self.jwt_secret_key.strip():
+            return self.jwt_secret_key.strip()
+        import logging, os, secrets
+        env_secret = os.getenv("JWT_SECRET_KEY")
+        if env_secret and env_secret.strip():
+            return env_secret.strip()
+        if os.path.exists("jwt_secret.txt"):
+            try:
+                with open("jwt_secret.txt", "r", encoding="utf-8") as f:
+                    content = f.read().strip()
+                    if content:
+                        return content
+            except OSError:
+                pass
+        if self.app_env == "production":
+            raise ValueError("JWT_SECRET_KEY must be configured in production environment.")
+        if not getattr(self, "_ephemeral_jwt_secret", ""):
+            logging.getLogger(__name__).warning(
+                "JWT_SECRET_KEY not set. Generating ephemeral cryptographically secure secret."
+            )
+            object.__setattr__(self, "_ephemeral_jwt_secret", secrets.token_hex(32))
+        return self._ephemeral_jwt_secret
 
 
 @lru_cache(maxsize=1)

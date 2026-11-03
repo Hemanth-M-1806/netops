@@ -1,5 +1,5 @@
 import React from 'react'
-import { Server, ShieldAlert, Cpu, Activity, ArrowRight, Network, Sparkles } from 'lucide-react'
+import { Server, ShieldAlert, Cpu, Activity, ArrowRight, Network, Sparkles, Sliders } from 'lucide-react'
 import { MetricCard } from '@/components/metrics/MetricCard'
 import { AlertTable } from '@/components/alerts/AlertTable'
 import { TrafficChart } from '@/components/metrics/TrafficChart'
@@ -59,6 +59,15 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/simulator')}
+            className="font-mono text-xs gap-2 text-cyan-400 border-cyan-500/30 hover:bg-cyan-500/10"
+          >
+            <Sliders className="w-4 h-4 text-cyan-400" />
+            <span>Simulator UI</span>
+          </Button>
           <Button
             variant="outline"
             size="sm"

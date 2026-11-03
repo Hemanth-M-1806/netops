@@ -14,6 +14,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./database/schema/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seeds/seed_topology.sql:/docker-entrypoint-initdb.d/02-seeds.sql:ro
+      - ./database/migrations/versions/0002_auth_and_audit_logs.sql:/docker-entrypoint-initdb.d/03-migration-auth.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "netops", "-pnetops"]
       interval: 5s
@@ -27,13 +28,14 @@ services:
     container_name: netops-backend
     restart: unless-stopped
     environment:
-      APP_ENV: production
+      APP_ENV: ${APP_ENV:-production}
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MYSQL_USER: ${MYSQL_USER:-netops}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-netops}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-netops}
       FRONTEND_ORIGIN: http://localhost:3000
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-netops-jwt-default-production-secret-key-32chars}
     env_file:
       - path: .env
         required: false
@@ -106,8 +108,12 @@ services:
       SIMULATOR_COLLECTOR_URL: http://collector:8100/ingest
       SIMULATOR_INTERVAL_SECONDS: 5
       SIMULATOR_DEFAULT_SCENARIO: mixed
+      SIMULATOR_CUSTOM_NETWORK: ${SIMULATOR_CUSTOM_NETWORK:-}
+      SIMULATOR_NETWORK_FILE: ${SIMULATOR_NETWORK_FILE:-}
       SIMULATOR_HOST: 0.0.0.0
       SIMULATOR_PORT: 8200
+    volumes:
+      - ./simulator/examples:/app/examples:ro
     ports:
       - "8200:8200"
     depends_on:

@@ -17,6 +17,8 @@ from app.models.metric import SampleIn, IngestRequest, IngestResponse, MetricOut
 from app.models.alert import AlertOut, AlertListOut, AlertResolveOut
 from app.models.copilot import ChatMessageIn, ChatMessageOut, ChatResponse
 from app.models.score import RiskScoreOut, ScoreComponents
+from app.models.auth import UserRole, UserRegisterIn, UserLoginIn, UserOut, TokenOut
+from app.models.audit import AuditStatus, AuditLogOut, AuditLogListOut
 
 __all__ = [
     "DeviceBase",
@@ -42,4 +44,12 @@ __all__ = [
     "ChatResponse",
     "RiskScoreOut",
     "ScoreComponents",
+    "UserRole",
+    "UserRegisterIn",
+    "UserLoginIn",
+    "UserOut",
+    "TokenOut",
+    "AuditStatus",
+    "AuditLogOut",
+    "AuditLogListOut",
 ]

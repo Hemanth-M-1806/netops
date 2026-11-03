@@ -9,6 +9,8 @@
 
 -- Disable FK checks so we can truncate in any order.
 SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE audit_logs;
+TRUNCATE TABLE users;
 TRUNCATE TABLE interface_metrics;
 TRUNCATE TABLE alerts;
 TRUNCATE TABLE interfaces;
@@ -69,3 +71,29 @@ INSERT INTO interfaces (id, device_id, name, interface_type, status, speed_bps, 
   (60, 6, 'eth0',     'ethernet', 'UP', 1000000000,  'Wired uplink'),
   (61, 6, 'wlan0',    'ethernet', 'UP', 1000000000,  'Wireless radio 2.4/5GHz'),
   (62, 6, 'wlan1',    'ethernet', 'UP', 1200000000,  'Wireless radio 5GHz');
+
+-- ------------------------------------------------------------
+-- USERS (Standard Roles & Scenario Logins)
+-- 1. admin    / Admin@NetOps2026!    (Role: admin)
+-- 2. operator / Operator@NetOps2026! (Role: operator)
+-- 3. engineer / Engineer@NetOps2026! (Role: operator)
+-- 4. viewer   / Viewer@NetOps2026!   (Role: viewer)
+-- ------------------------------------------------------------
+INSERT INTO users (id, username, email, password_hash, full_name, role, is_active) VALUES
+  (1, 'admin', 'admin@netops.local', '$argon2id$v=19$m=65536,t=3,p=4$YMxZq1XKmbO21lpLqXUOwQ$a6f4+kcc2hI/4DaH5DHK5QVBFuIOePIOGgY5dpI1LNI', 'System Administrator', 'admin', 1),
+  (2, 'operator', 'operator@netops.local', '$argon2id$v=19$m=65536,t=3,p=4$GKM0xtibc+5d6/1/j9G6Fw$id0fYosDCC83RHBDJdwWjbBrsNcFKqWq6Ma4F6FFOVo', 'NOC Lead Operator', 'operator', 1),
+  (3, 'engineer', 'engineer@netops.local', '$argon2id$v=19$m=65536,t=3,p=4$N0YIgZCSck7pXcvZG2MsRQ$HIwKd7QqGiYTPjsAWwYMCwHB7y3EU28jvRM6FJkYEow', 'Core Network Engineer', 'operator', 1),
+  (4, 'viewer', 'viewer@netops.local', '$argon2id$v=19$m=65536,t=3,p=4$WAuB0Nr7P6c0JiQkBMD43w$4O3ZO18nZcYB70gdEfz6pDDqa8pBfAXNF+l3qqQsT2U', 'Compliance & Security Auditor', 'viewer', 1)
+ON DUPLICATE KEY UPDATE
+  password_hash = VALUES(password_hash),
+  full_name = VALUES(full_name),
+  role = VALUES(role),
+  is_active = VALUES(is_active);
+
+-- ------------------------------------------------------------
+-- AUDIT_LOGS
+-- Initial system provisioning event
+-- ------------------------------------------------------------
+INSERT INTO audit_logs (id, user_id, username, action, resource_type, resource_id, status, details) VALUES
+  (1, 1, 'admin', 'SYSTEM_INIT', 'system', 'database', 'SUCCESS', '{"message": "Database topology and initial credentials seeded"}');
+

@@ -1,5 +1,5 @@
-"""app/routers package."""
 from app.routers.alerts import router as alerts_router
+from app.routers.auth import router as auth_router
 from app.routers.copilot import router as copilot_router
 from app.routers.devices import router as devices_router
 from app.routers.health import router as health_router
@@ -13,4 +13,6 @@ __all__ = [
     "alerts_router",
     "copilot_router",
     "health_router",
+    "auth_router",
 ]
+

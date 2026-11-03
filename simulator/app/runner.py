@@ -16,7 +16,7 @@ from app.engine.simulator import Simulator
 from app.generators import build_generator
 from app.scenarios import Scenario, build_scenario
 from app.sinks import ApiSink, LogSink
-from app.topology import TopologyResolver, default_topology
+from app.topology import TopologyResolver, default_topology, load_custom_network
 
 logger = get_logger(__name__)
 
@@ -33,6 +33,8 @@ class RunConfig:
     verbose: bool = False
     interval_seconds: float | None = None
     seed: int | None = None
+    custom_network: str | None = None
+    network_file: str | None = None
 
 
 def _resolve_scenario(config: RunConfig, settings: Settings) -> Scenario:
@@ -58,6 +60,10 @@ async def run(config: RunConfig, settings: Settings | None = None) -> dict:
         updates["interval_seconds"] = config.interval_seconds
     if config.seed is not None:
         updates["random_seed"] = config.seed
+    if config.custom_network is not None:
+        updates["custom_network"] = config.custom_network
+    if config.network_file is not None:
+        updates["network_file"] = config.network_file
     if updates:
         settings = settings.model_copy(update=updates)
 
@@ -96,9 +102,25 @@ async def run(config: RunConfig, settings: Settings | None = None) -> dict:
             if client is not None:
                 await client.close()
 
+    network_src = (
+        config.custom_network
+        or config.network_file
+        or settings.custom_network
+        or settings.network_file
+    )
+    blueprint = load_custom_network(network_src)
+
+    # Register network holder with status server for dynamic inspection and reload
+    active_network = {
+        "blueprint": blueprint,
+        "source": network_src or "default",
+        "resolver": resolver,
+    }
+    status_server.set_network_holder(active_network)
+
     interfaces: list[InterfaceState]
     try:
-        interfaces = await resolver.resolve(default_topology())
+        interfaces = await resolver.resolve(blueprint)
     except Exception:
         status_server.stop()
         await _close_clients()
@@ -106,7 +128,13 @@ async def run(config: RunConfig, settings: Settings | None = None) -> dict:
 
     logger.info(
         "run.start",
-        extra={"scenario": scenario.name, "stage": "runner"},
+        extra={
+            "scenario": scenario.name,
+            "network": active_network["source"],
+            "devices": len(blueprint),
+            "interfaces": len(interfaces),
+            "stage": "runner",
+        },
     )
 
     async def _report_statuses(
@@ -151,6 +179,8 @@ async def run(config: RunConfig, settings: Settings | None = None) -> dict:
         await _close_clients()
 
     summary["scenario"] = scenario.name
+    summary["network"] = str(active_network["source"])
+    summary["devices"] = len(blueprint)
     summary["interfaces"] = len(interfaces)
     summary["dry_run"] = dry_run
     return summary

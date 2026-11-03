@@ -179,3 +179,56 @@ export interface IngestResponse {
   accepted: number
   rejected: number
 }
+
+// ---- Authentication & RBAC ------------------------------------------------
+
+export type UserRole = 'admin' | 'operator' | 'viewer'
+
+export interface User {
+  id: number
+  username: string
+  email: string
+  full_name?: string | null
+  role: UserRole
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface TokenResponse {
+  access_token: string
+  token_type: string
+  expires_in: number
+  user: User
+}
+
+export interface LoginPayload {
+  username_or_email: string
+  password: string
+}
+
+export interface RegisterPayload {
+  username: string
+  email: string
+  password: string
+  full_name?: string
+  role?: UserRole
+}
+
+export interface AuditLog {
+  id: number
+  user_id: number | null
+  username: string | null
+  action: string
+  resource_type: string | null
+  resource_id: string | null
+  status: 'SUCCESS' | 'FAILURE' | 'WARNING'
+  ip_address: string | null
+  details: Record<string, any> | null
+  created_at: string
+}
+
+export interface AuditLogListResponse {
+  total: number
+  items: AuditLog[]
+}

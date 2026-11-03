@@ -14,6 +14,7 @@ from app.core.logging import configure_logging, get_logger
 from app.db import create_pool
 from app.routers import (
     alerts_router,
+    auth_router,
     copilot_router,
     devices_router,
     health_router,
@@ -37,6 +38,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # Initialize raw aiomysql connection pool
     pool = await create_pool(settings)
     app.state.pool = pool
+
+    # Ensure authentication and audit log tables are initialized
+    from app.db.init_db import ensure_auth_tables
+    await ensure_auth_tables(pool)
 
     yield
 
@@ -103,6 +108,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(telemetry_router, prefix=prefix)
     app.include_router(alerts_router, prefix=prefix)
     app.include_router(copilot_router, prefix=prefix)
+    app.include_router(auth_router, prefix=prefix)
 
     # ── Service index ──────────────────────────────────────────────────────────
     # Browsable root so opening http://localhost:8000/ shows what this service
@@ -123,6 +129,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "api": {
                 "prefix": prefix,
                 "health": f"{prefix}/health",
+                "auth_register": f"{prefix}/auth/register",
+                "auth_login": f"{prefix}/auth/login",
+                "auth_me": f"{prefix}/auth/me",
+                "auth_audit_logs": f"{prefix}/auth/audit-logs",
                 "devices": f"{prefix}/devices",
                 "interfaces": f"{prefix}/interfaces",
                 "alerts": f"{prefix}/alerts",

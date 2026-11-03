@@ -59,10 +59,14 @@ class Settings(BaseSettings):
     port: int = Field(default=8200, ge=1, le=65535)
     status_enabled: bool = True
 
-    # --- topology resolution ------------------------------------------------
+    # --- topology resolution & custom network --------------------------------
     # When the backend has no devices yet, build synthetic interface ids so the
     # simulator can still be exercised offline (dry-run / unit tests).
     allow_synthetic_topology: bool = True
+    # SIMULATOR_CUSTOM_NETWORK (raw JSON string or named preset)
+    custom_network: str | None = None
+    # SIMULATOR_NETWORK_FILE (path to JSON topology file)
+    network_file: str | None = None
 
 
 def get_settings() -> Settings:

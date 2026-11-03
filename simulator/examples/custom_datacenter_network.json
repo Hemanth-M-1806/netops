@@ -1,0 +1,43 @@
+{
+  "network": "datacenter-spine-leaf",
+  "description": "Custom datacenter fabric with 2 spine switches, 2 leaf switches, and 1 edge firewall",
+  "devices": [
+    {
+      "hostname": "DC-SPINE-01",
+      "ip_address": "10.10.0.1",
+      "device_type": "switch",
+      "interfaces": [
+        {"name": "HundredGig0/1", "interface_type": "ethernet", "capacity_bps": 100000000000, "baseline_utilization": 0.35, "status": "UP"},
+        {"name": "HundredGig0/2", "interface_type": "ethernet", "capacity_bps": 100000000000, "baseline_utilization": 0.30, "status": "UP"}
+      ]
+    },
+    {
+      "hostname": "DC-SPINE-02",
+      "ip_address": "10.10.0.2",
+      "device_type": "switch",
+      "interfaces": [
+        {"name": "HundredGig0/1", "interface_type": "ethernet", "capacity_bps": 100000000000, "baseline_utilization": 0.32, "status": "UP"},
+        {"name": "HundredGig0/2", "interface_type": "ethernet", "capacity_bps": 100000000000, "baseline_utilization": 0.28, "status": "UP"}
+      ]
+    },
+    {
+      "hostname": "DC-LEAF-01",
+      "ip_address": "10.10.1.1",
+      "device_type": "switch",
+      "interfaces": [
+        {"name": "HundredGig0/1", "interface_type": "ethernet", "capacity_bps": 100000000000, "baseline_utilization": 0.35, "status": "UP"},
+        {"name": "FortyGig0/1", "interface_type": "ethernet", "capacity_bps": 40000000000, "baseline_utilization": 0.20, "status": "UP"},
+        {"name": "FortyGig0/2", "interface_type": "ethernet", "capacity_bps": 40000000000, "baseline_utilization": 0.18, "status": "UP"}
+      ]
+    },
+    {
+      "hostname": "DC-FW-BORDER",
+      "ip_address": "10.10.0.254",
+      "device_type": "firewall",
+      "interfaces": [
+        {"name": "eth0-wan", "interface_type": "ethernet", "capacity_bps": 40000000000, "baseline_utilization": 0.45, "status": "UP"},
+        {"name": "eth1-core", "interface_type": "ethernet", "capacity_bps": 40000000000, "baseline_utilization": 0.40, "status": "UP"}
+      ]
+    }
+  ]
+}

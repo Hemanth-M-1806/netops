@@ -40,3 +40,19 @@ class ScoringError(AppError):
 class LLMError(AppError):
     http_status = status.HTTP_502_BAD_GATEWAY
     detail = "LLM provider error"
+
+
+class AuthenticationError(AppError):
+    http_status = status.HTTP_401_UNAUTHORIZED
+    detail = "Authentication required or invalid credentials"
+
+
+class ForbiddenError(AppError):
+    http_status = status.HTTP_403_FORBIDDEN
+    detail = "Insufficient permissions"
+
+
+class ConflictError(AppError):
+    http_status = status.HTTP_409_CONFLICT
+    detail = "Resource conflict"
+

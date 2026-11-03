@@ -13,8 +13,9 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the application package.
+# Copy the application package and custom network examples.
 COPY app ./app
+COPY examples ./examples
 
 # Browsable status endpoint (/, /status, /health) while a run is active.
 EXPOSE 8200

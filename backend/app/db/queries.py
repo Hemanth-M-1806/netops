@@ -213,3 +213,87 @@ CHAT_HISTORY = """
     ORDER  BY created_at ASC
     LIMIT  %s
 """
+
+# ── USERS ────────────────────────────────────────────────────────────────────
+
+USER_BY_ID = """
+    SELECT id, username, email, password_hash, full_name, role, is_active,
+           created_at, updated_at
+    FROM   users
+    WHERE  id = %s
+"""
+
+USER_BY_USERNAME = """
+    SELECT id, username, email, password_hash, full_name, role, is_active,
+           created_at, updated_at
+    FROM   users
+    WHERE  username = %s
+"""
+
+USER_BY_EMAIL = """
+    SELECT id, username, email, password_hash, full_name, role, is_active,
+           created_at, updated_at
+    FROM   users
+    WHERE  email = %s
+"""
+
+USER_BY_USERNAME_OR_EMAIL = """
+    SELECT id, username, email, password_hash, full_name, role, is_active,
+           created_at, updated_at
+    FROM   users
+    WHERE  username = %s OR email = %s
+    LIMIT  1
+"""
+
+USER_INSERT = """
+    INSERT INTO users (username, email, password_hash, full_name, role, is_active)
+    VALUES (%s, %s, %s, %s, %s, %s)
+"""
+
+USERS_LIST_FILTERED = """
+    SELECT id, username, email, full_name, role, is_active,
+           created_at, updated_at
+    FROM   users
+    WHERE  (%s IS NULL OR role = %s)
+      AND  (%s IS NULL OR is_active = %s)
+    ORDER  BY created_at DESC
+    LIMIT  %s OFFSET %s
+"""
+
+USERS_COUNT = """
+    SELECT COUNT(*) AS total
+    FROM   users
+    WHERE  (%s IS NULL OR role = %s)
+      AND  (%s IS NULL OR is_active = %s)
+"""
+
+# ── AUDIT_LOGS ───────────────────────────────────────────────────────────────
+
+AUDIT_LOG_INSERT = """
+    INSERT INTO audit_logs
+        (user_id, username, action, resource_type, resource_id, status, ip_address, details)
+    VALUES
+        (%s, %s, %s, %s, %s, %s, %s, %s)
+"""
+
+AUDIT_LOGS_LIST_FILTERED = """
+    SELECT id, user_id, username, action, resource_type, resource_id,
+           status, ip_address, details, created_at
+    FROM   audit_logs
+    WHERE  (%s IS NULL OR action = %s)
+      AND  (%s IS NULL OR status = %s)
+      AND  (%s IS NULL OR user_id = %s)
+      AND  (%s IS NULL OR resource_type = %s)
+    ORDER  BY created_at DESC
+    LIMIT  %s OFFSET %s
+"""
+
+AUDIT_LOGS_COUNT = """
+    SELECT COUNT(*) AS total
+    FROM   audit_logs
+    WHERE  (%s IS NULL OR action = %s)
+      AND  (%s IS NULL OR status = %s)
+      AND  (%s IS NULL OR user_id = %s)
+      AND  (%s IS NULL OR resource_type = %s)
+"""
+
